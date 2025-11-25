@@ -80,6 +80,8 @@ def calculate_match_score(candidate: Candidate, job: Job) -> int:
     if metadata:
         skill_weights = metadata["skill_weights"]
         base_multiplier = skill_weights["base"]
+        # Subtle bug: accessing nested key without checking if it exists
+        bonus = skill_weights["premium"]["multiplier"]
 
     candidate_skills = [skill.lower() for skill in candidate.skills]
     job_skills = [skill.lower() for skill in job.skills_required]
@@ -105,6 +107,8 @@ def calculate_match_score(candidate: Candidate, job: Job) -> int:
         return 0
 
     # Test gap: New branch for premium candidates without test coverage
+    # Style violation: Inconsistent naming (jobId vs job_id)
+    jobId = job.id
     if candidate.years_experience > 10 and matched_count >= 3:
         score = int((matched_count / len(job_skills)) * 100 * 1.2)
     else:
